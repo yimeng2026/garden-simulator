@@ -1,0 +1,62 @@
+{
+ "greedy": {
+  "mode": "greedy",
+  "curve": [
+   7,
+   6,
+   5,
+   4,
+   3,
+   0
+  ],
+  "order": [
+   "G1",
+   "G2",
+   "G3",
+   "G4",
+   "N2"
+  ],
+  "area": 18,
+  "steps_to_clear": 5
+ },
+ "worst": {
+  "mode": "worst",
+  "curve": [
+   7,
+   7,
+   7,
+   6,
+   5,
+   0
+  ],
+  "order": [
+   "G3",
+   "G4",
+   "G2",
+   "N2",
+   "G1"
+  ],
+  "area": 25,
+  "steps_to_clear": 5
+ },
+ "fixed": {
+  "mode": "fixed",
+  "curve": [
+   7,
+   6,
+   5,
+   4,
+   3,
+   0
+  ],
+  "order": [
+   "G1",
+   "G2",
+   "G3",
+   "G4",
+   "N2"
+  ],
+  "area": 18,
+  "steps_to_clear": 5
+ }
+}
