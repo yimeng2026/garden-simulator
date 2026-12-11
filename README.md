@@ -37,3 +37,17 @@ conclusions.md      # 涌现结论（本报告）
 - 依赖边是**建模假设**（据 C1-C5 契约 + 依赖图整理），非从代码自动抽取。
 - 状态取 2026-12-11 快照；随工程推进需重跑 harvest+graph。
 - 「值得合并=0」是本图下的结论；若改变枢纽判定或下游定义会变——**结论标注了前提**。
+
+## 🔗 关联项目（千界花园）
+
+| 项目 | 关系 |
+|---|---|
+| [garden-registry](https://github.com/yimeng2026/garden-registry) | 运营登记 |
+| [urban-rural-cluster-sim](https://github.com/yimeng2026/urban-rural-cluster-sim) | 首个应用模型 |
+| [garden-index](https://github.com/yimeng2026/garden-index) | 总目录 |
+
+**完整目录**：[garden-index](https://github.com/yimeng2026/garden-index)
+
+---
+
+**跨线连接层**：[映射表](https://github.com/yimeng2026/garden-crosswalk) · [领域模板](https://github.com/yimeng2026/garden-templates) · [端到端演示](https://github.com/yimeng2026/garden-demo) · [总索引](https://github.com/yimeng2026/garden-index)
