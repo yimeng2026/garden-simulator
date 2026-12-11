@@ -68,5 +68,24 @@ worthy2 = sorted(tuple(sorted(c["pair"])) for c in cl2 if c["merge_worthy"])
 chk("merge_same_cause_only", worthy2, [("A", "B")])
 chk("hub_excluded", all("HUB" not in w for w in worthy2), True)
 
+# 7. 策略反事实：杠杆优先的累计阻塞残量 应 ≤ 反杠杆
+nodes3 = {
+    "S1": {"state": "waiting_data", "open_vuln": None},   # 解锁它恢复一大片
+    "S2": {"state": "waiting_data", "open_vuln": None},
+    "L1": {"state": "open", "open_vuln": None},
+    "L2": {"state": "open", "open_vuln": None},
+    "D1": {"state": "open", "open_vuln": None},
+}
+edges3 = [
+    {"from": "S1", "to": "L1", "type": "data"},
+    {"from": "S1", "to": "L2", "type": "data"},
+    {"from": "S1", "to": "D1", "type": "data"},
+    {"from": "S2", "to": "L1", "type": "data"},
+]
+ex3 = E._expand(nodes3, edges3)
+cmp3 = E.compare_strategies(nodes3, ex3)
+chk("greedy_area_le_worst", cmp3["greedy"]["area"] <= cmp3["worst"]["area"], True)
+chk("greedy_clears_first_S1", cmp3["greedy"]["order"][0], "S1")
+
 print("\nselftest:", "PASS" if fail == 0 else "FAIL=%d" % fail)
 raise SystemExit(0 if fail == 0 else 1)
