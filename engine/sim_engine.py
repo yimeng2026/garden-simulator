@@ -1,0 +1,178 @@
+# -*- coding: utf-8 -*-
+"""千界花园模拟器：把工程当作相互作用、可推导新结论的系统。
+不创新内容，只做涌现推理。规则均为局部、无「全局合并」捷径——结论由规则传播得出。"""
+import json
+
+READY = {"complete", "open", "external"}   # external 不阻塞下游（是外部目标）
+REQUIRED = {"prereq", "data", "acceptance"}   # 这些边传递阻塞
+
+
+def load(path):
+    g = json.load(open(path, encoding="utf-8"))
+    return g["nodes"], _expand(g["nodes"], g["edges"])
+
+
+def _expand(nodes, edges):
+    real = list(nodes)
+    out = []
+    for e in edges:
+        fs = real if e["from"] == "ALL" else [e["from"]]
+        ts = real if e["to"] == "ALL" else [e["to"]]
+        for a in fs:
+            for b in ts:
+                if a != b:
+                    out.append({"from": a, "to": b, "type": e["type"]})
+    return out
+
+
+def _adj(edges, kinds):
+    adj = {}
+    for e in edges:
+        if e["type"] in kinds:
+            adj.setdefault(e["from"], set()).add(e["to"])
+    return adj
+
+
+def _rev(edges, kinds):
+    r = {}
+    for e in edges:
+        if e["type"] in kinds:
+            r.setdefault(e["to"], set()).add(e["from"])
+    return r
+
+
+def blocked_nodes(nodes):
+    return set(n for n, s in nodes.items() if s["state"] in ("waiting_data", "waiting_external"))
+
+
+def effectively_blocked(nodes, edges):
+    """自身 blocked，或经必需边依赖某个 effectively_blocked 节点（不动点传播）。"""
+    rrev = _rev(edges, REQUIRED)
+    eff = set(blocked_nodes(nodes))
+    changed = True
+    while changed:
+        changed = False
+        for n, ups in rrev.items():
+            if n in eff:
+                continue
+            if ups & eff:                 # 有任一必需上游被阻塞
+                eff.add(n)
+                changed = True
+    return eff
+
+
+def consumers_of(nodes, edges, x):
+    """x 沿必需边能影响到的全部下游（不含自身）。"""
+    fwd = _adj(edges, REQUIRED)
+    seen = set()
+    st = [x]
+    while st:
+        a = st.pop()
+        for b in fwd.get(a, ()):
+            if b not in seen:
+                seen.add(b)
+                st.append(b)
+    return seen
+
+
+def unsound_nodes(nodes, edges):
+    """open_vuln 沿任意边正向传播到下游：继承上游未修复失效模式。"""
+    all_adj = _adj(edges, REQUIRED | {"sink", "schema", "audit"})
+    src = set(n for n, s in nodes.items() if s.get("open_vuln"))
+    uns = set(src)
+    st = list(src)
+    while st:
+        a = st.pop()
+        for b in all_adj.get(a, ()):
+            if b not in uns:
+                uns.add(b)
+                st.append(b)
+    return uns
+
+
+def leverage(nodes, edges):
+    eff = effectively_blocked(nodes, edges)
+    table = []
+    for b in blocked_nodes(nodes):
+        aff = (consumers_of(nodes, edges, b) | {b}) & eff
+        table.append((len(aff), b))
+    table.sort(reverse=True)
+    return table
+
+
+def _all_edges(edges):
+    out = []
+    for e in edges:
+        out.append((e["from"], e["to"]))
+    return out
+
+
+def simulate_budget(nodes, edges, max_b=4):
+    """贪心：每步给「解锁下游最多」的阻塞节点注入一个协作者→state=ready。
+    逐步报告解锁数（体现非加和协同）。"""
+    import copy
+    sim = copy.deepcopy(nodes)
+    for n in sim:
+        if sim[n]["state"] in ("waiting_data", "waiting_external"):
+            sim[n] = dict(sim[n])
+    curve = []
+    eff0 = effectively_blocked(sim, edges)
+    curve.append((0, len(eff0), None))
+    for k in range(1, max_b + 1):
+        eff = effectively_blocked(sim, edges)
+        cur_blocked = [b for b in blocked_nodes(sim) if sim[b]["state"] in ("waiting_data", "waiting_external")]
+        if not cur_blocked:
+            break
+        best = None
+        best_gain = -1
+        for cand in cur_blocked:
+            save = copy.deepcopy(sim[cand])
+            sim[cand]["state"] = "complete"
+            e2 = effectively_blocked(sim, edges)
+            gain = len(eff) - len(e2)
+            sim[cand] = save
+            if gain > best_gain:
+                best_gain, best = gain, cand
+        sim[best]["state"] = "complete"
+        eff = effectively_blocked(sim, edges)
+        curve.append((k, len(eff), best))
+    return curve
+
+
+def merge_clusters(nodes, sims, edges):
+    """结构同构簇（Jaccard>=0.8）中，进一步筛「阻塞原因相同」的真合并候选。"""
+    from itertools import combinations
+    adj_pairs = {}
+    for s, a, b in sims:
+        adj_pairs.setdefault(a, set()).add(b)
+        adj_pairs.setdefault(b, set()).add(a)
+    reason = {}
+    for n in nodes:
+        st = nodes[n]["state"]
+        reason[n] = st if st in ("waiting_data", "waiting_external") else None
+    # 枢纽 = 在必需边中作为「供给方」出现于 >1/3 节点 → 其下游与所有人相交，非冗余信号
+    fwd = _adj(edges, REQUIRED)
+    nn = len(nodes)
+    hubs = set(n for n, s in fwd.items() if len(s) > nn // 3)
+    seen = set()
+    clusters = []
+    for a in adj_pairs:
+        for b in adj_pairs[a]:
+            key = tuple(sorted((a, b)))
+            if key in seen:
+                continue
+            seen.add(key)
+            same_cause = bool(reason[a]) and reason[a] == reason[b]
+            sd = sorted((consumers_of(nodes, edges, a) & consumers_of(nodes, edges, b)) - hubs)
+            su = sorted((_rev(edges, REQUIRED).get(a, set()) & _rev(edges, REQUIRED).get(b, set())) - hubs)
+            clusters.append({"pair": key, "same_cause": same_cause, "hubs": sorted(hubs),
+                             "shared_downstream": sd, "shared_upstream": su})
+    # 「值得合并」= 同因被卡，或（排除枢纽后）共享≥2个真实下游/上游。
+    # 任一端是枢纽（喂全局的门禁/流水线）不参与去冗余——它不是「同类研究线」。
+    for c in clusters:
+        a, b = c["pair"]
+        if a in hubs or b in hubs:
+            c["merge_worthy"] = False
+            continue
+        c["merge_worthy"] = c["same_cause"] or len(c["shared_downstream"]) >= 2 or len(c["shared_upstream"]) >= 2
+    return clusters
