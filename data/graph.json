@@ -1,0 +1,291 @@
+{
+ "nodes": {
+  "G0": {
+   "name": "stage-gate",
+   "state": "complete",
+   "open_vuln": null
+  },
+  "G1": {
+   "name": "enclosure",
+   "state": "waiting_external",
+   "open_vuln": null
+  },
+  "G2": {
+   "name": "vo2",
+   "state": "waiting_data",
+   "open_vuln": null
+  },
+  "G3": {
+   "name": "memristor",
+   "state": "waiting_data",
+   "open_vuln": null
+  },
+  "G4": {
+   "name": "nv-char",
+   "state": "waiting_data",
+   "open_vuln": null
+  },
+  "H1": {
+   "name": "entropy-protocol",
+   "state": "complete",
+   "open_vuln": null
+  },
+  "H2": {
+   "name": "benchmark",
+   "state": "open",
+   "open_vuln": null
+  },
+  "H9": {
+   "name": "null-registry",
+   "state": "open",
+   "open_vuln": null
+  },
+  "H10": {
+   "name": "gatekeeper",
+   "state": "open",
+   "open_vuln": null
+  },
+  "H11": {
+   "name": "archive-decision",
+   "state": "complete",
+   "open_vuln": null
+  },
+  "I1": {
+   "name": "matfalsify",
+   "state": "open",
+   "open_vuln": null
+  },
+  "I2": {
+   "name": "claimcheck",
+   "state": "open",
+   "open_vuln": null
+  },
+  "I3": {
+   "name": "qsafe-edge",
+   "state": "complete",
+   "open_vuln": null
+  },
+  "I6": {
+   "name": "sindy-null",
+   "state": "open",
+   "open_vuln": null
+  },
+  "J1": {
+   "name": "medfalsify",
+   "state": "open",
+   "open_vuln": null
+  },
+  "J2": {
+   "name": "forecast-null",
+   "state": "open",
+   "open_vuln": null
+  },
+  "J3": {
+   "name": "leakcheck",
+   "state": "open",
+   "open_vuln": null
+  },
+  "J4": {
+   "name": "baserate",
+   "state": "open",
+   "open_vuln": null
+  },
+  "J5": {
+   "name": "fcf",
+   "state": "complete",
+   "open_vuln": null
+  },
+  "K1": {
+   "name": "opt-baseline",
+   "state": "open",
+   "open_vuln": null
+  },
+  "K2": {
+   "name": "contamination",
+   "state": "open",
+   "open_vuln": null
+  },
+  "K3": {
+   "name": "sim2real",
+   "state": "open",
+   "open_vuln": null
+  },
+  "K4": {
+   "name": "meta-audit",
+   "state": "open",
+   "open_vuln": null
+  },
+  "M1": {
+   "name": "pipeline",
+   "state": "complete",
+   "open_vuln": null
+  },
+  "M2": {
+   "name": "cases",
+   "state": "open",
+   "open_vuln": null
+  },
+  "M3": {
+   "name": "xai-falsify",
+   "state": "open",
+   "open_vuln": null
+  },
+  "N1": {
+   "name": "feasibility",
+   "state": "complete",
+   "open_vuln": "SID-F8"
+  },
+  "N2": {
+   "name": "opendata-test",
+   "state": "waiting_data",
+   "open_vuln": null
+  },
+  "N3": {
+   "name": "audit-live",
+   "state": "open",
+   "open_vuln": null
+  },
+  "P1": {
+   "name": "crosswalk",
+   "state": "complete",
+   "open_vuln": null
+  },
+  "P2": {
+   "name": "templates",
+   "state": "open",
+   "open_vuln": null
+  },
+  "P3": {
+   "name": "demo",
+   "state": "complete",
+   "open_vuln": null
+  },
+  "OPS": {
+   "name": "registry",
+   "state": "complete",
+   "open_vuln": null
+  },
+  "EXT-SYLVA": {
+   "name": "TOE-SYLVA(外部)",
+   "state": "external",
+   "open_vuln": "SID-F6"
+  },
+  "EXT-SW": {
+   "name": "seiberg-witten(外部)",
+   "state": "external",
+   "open_vuln": "SID-F2"
+  }
+ },
+ "edges": [
+  {
+   "from": "G0",
+   "to": "ALL",
+   "type": "prereq"
+  },
+  {
+   "from": "G1",
+   "to": "G3",
+   "type": "prereq"
+  },
+  {
+   "from": "G1",
+   "to": "G4",
+   "type": "prereq"
+  },
+  {
+   "from": "G2",
+   "to": "H2",
+   "type": "data"
+  },
+  {
+   "from": "G3",
+   "to": "H2",
+   "type": "data"
+  },
+  {
+   "from": "G4",
+   "to": "H2",
+   "type": "data"
+  },
+  {
+   "from": "G1",
+   "to": "H2",
+   "type": "data"
+  },
+  {
+   "from": "N2",
+   "to": "H2",
+   "type": "data"
+  },
+  {
+   "from": "H2",
+   "to": "H10",
+   "type": "acceptance"
+  },
+  {
+   "from": "K3",
+   "to": "H10",
+   "type": "acceptance"
+  },
+  {
+   "from": "H1",
+   "to": "I3",
+   "type": "data"
+  },
+  {
+   "from": "J4",
+   "to": "J1",
+   "type": "data"
+  },
+  {
+   "from": "J4",
+   "to": "J2",
+   "type": "data"
+  },
+  {
+   "from": "J3",
+   "to": "J2",
+   "type": "data"
+  },
+  {
+   "from": "J3",
+   "to": "K2",
+   "type": "data"
+  },
+  {
+   "from": "I2",
+   "to": "N3",
+   "type": "data"
+  },
+  {
+   "from": "J1",
+   "to": "N3",
+   "type": "data"
+  },
+  {
+   "from": "ALL",
+   "to": "H9",
+   "type": "sink"
+  },
+  {
+   "from": "ALL",
+   "to": "J5",
+   "type": "schema"
+  },
+  {
+   "from": "K4",
+   "to": "ALL",
+   "type": "audit"
+  },
+  {
+   "from": "M1",
+   "to": "ALL",
+   "type": "prereq"
+  },
+  {
+   "from": "EXT-SYLVA",
+   "to": "EXT-SW",
+   "type": "external"
+  }
+ ]
+}
