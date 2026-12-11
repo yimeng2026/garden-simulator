@@ -139,6 +139,54 @@ def simulate_budget(nodes, edges, max_b=4):
     return curve
 
 
+def _residual(sim_nodes, edges):
+    return len(effectively_blocked(sim_nodes, edges))
+
+
+def strategy(nodes, edges, mode="greedy", steps=None):
+    """按不同排期策略逐个解锁阻塞源，返回每步剩余有效阻塞曲线 + 投放顺序。
+    mode: greedy（杠杆优先）/ worst（反杠杆）/ fixed（字母序，模拟随手排期）。"""
+    import copy
+    sim = copy.deepcopy(nodes)
+    blocked = sorted(b for b in blocked_nodes(nodes))
+    if steps is None:
+        steps = len(blocked)
+    curve = [_residual(sim, edges)]
+    order = []
+    chosen = set()
+    for _ in range(steps):
+        cands = [b for b in blocked if b not in chosen and sim[b]["state"] in ("waiting_data", "waiting_external")]
+        if not cands:
+            break
+        if mode in ("greedy", "worst"):
+            best = None
+            bestv = None
+            for c in cands:
+                s2 = copy.deepcopy(sim)
+                s2[c]["state"] = "complete"
+                v = _residual(s2, edges)
+                better = (bestv is None) if mode == "greedy" else (bestv is None)
+                if bestv is None:
+                    bestv, best = v, c
+                elif mode == "greedy" and v < bestv:
+                    bestv, best = v, c
+                elif mode == "worst" and v > bestv:
+                    bestv, best = v, c
+        else:  # fixed：字母序，忽略结构
+            best = cands[0]
+        chosen.add(best)
+        order.append(best)
+        sim[best]["state"] = "complete"
+        curve.append(_residual(sim, edges))
+    return {"mode": mode, "curve": curve, "order": order,
+            "area": sum(curve[1:]),                       # 累计「阻塞·步」残量，越低越好
+            "steps_to_clear": (next((i for i, v in enumerate(curve) if v == 0), None))}
+
+
+def compare_strategies(nodes, edges):
+    return {m: strategy(nodes, edges, m) for m in ("greedy", "worst", "fixed")}
+
+
 def merge_clusters(nodes, sims, edges):
     """结构同构簇（Jaccard>=0.8）中，进一步筛「阻塞原因相同」的真合并候选。"""
     from itertools import combinations
